@@ -1,0 +1,25 @@
+# 本地/开发用基础设施：PostgreSQL（连接串与 config/app.toml 中 [sqlx].uri 对齐）
+# 启动：docker compose up -d
+# 连接：postgres://postgres:postgres@127.0.0.1:5432/agentsphere_auth
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentsphere-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: agentsphere_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - agentsphere_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agentsphere_auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  agentsphere_pgdata:
